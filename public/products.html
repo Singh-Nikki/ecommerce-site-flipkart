@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Products</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f1f3f6; }
+    
+    .product-card {
+  background-color: #fff;
+  width: 100%;
+  max-width: 280px;
+  min-height: 480px; /* ✅ Fix card height */
+  border-radius: 10px;
+  padding: 15px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+  transition: transform 0.2s;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.product-card:hover {
+  transform: scale(1.02);
+}
+
+.product-img {
+  height: 200px; /* ✅ Fix image height */
+  object-fit: contain;
+  margin-bottom: 10px;
+  width: 100%;
+}
+
+.card-body {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.card-body h5 {
+  font-size: 1rem;
+  min-height: 3rem; /* Ensures titles are aligned */
+}
+
+.wishlist-icon {
+  z-index: 10;
+  position: relative;
+}
+
+.wishlist-icon:hover {
+  color: red !important;
+}
+
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="index.html">Flipkart Clone</a>
+    <div class="d-flex">
+      <button id="wishlistBtn" class="btn btn-outline-light me-2 d-none" onclick="location.href='dashboard.html'">
+        <i class="fas fa-heart"></i> Wishlist
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-5">
+  <h2 class="mb-4">Products</h2>
+  <div id="product-list" class="row"></div>
+</div>
+
+<!-- Toast -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 9999">
+  <div id="toastMessage" class="toast align-items-center text-white bg-success border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body" id="toastBody">Success!</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Login Modal -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content d-flex flex-row">
+      <div class="p-4 text-white d-none d-md-block" style="background-color: #2874f0; width: 40%;">
+        <h4 class="mb-3">Login</h4>
+        <p class="mb-4">Get access to your Orders, Wishlist and Recommendations</p>
+        <img src="https://img.icons8.com/ios/100/ffffff/login-rounded-right.png" width="100" alt="Login Icon">
+      </div>
+      <div class="p-4 bg-white w-100">
+        <form id="loginForm">
+          <div class="mb-3">
+            <input type="email" id="loginEmail" class="form-control" placeholder="Enter Email/Mobile number" required>
+          </div>
+          <div class="mb-3">
+            <input type="password" id="loginPassword" class="form-control" placeholder="Enter Password" required>
+          </div>
+          <div class="mb-3 text-end">
+            <a href="#" class="text-primary text-decoration-none">Forgot?</a>
+          </div>
+          <button type="submit" class="btn btn-warning w-100 mb-3 login-btn">Login</button>
+          <div id="loginMessageBox" class="mb-2"></div>
+          <div class="text-center text-muted">OR</div>
+          <button type="button" class="btn btn-light w-100 border mt-3" id="requestOtpBtn">Request OTP</button>
+        </form>
+        <div class="text-center mt-4">
+          <span class="text-muted">New to Flipkart?</span>
+          <a href="#" class="text-primary text-decoration-none" data-bs-toggle="modal" data-bs-target="#signupModal" data-bs-dismiss="modal">Create an account</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+async function fetchProducts() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const category = params.get('category');
+    const subcategory = params.get('subcategory');
+    const searchQuery = params.get('search')?.toLowerCase();
+
+    let apiURL = 'http://localhost:5000/api/products';
+    if (category || subcategory || searchQuery) {
+      apiURL += `?${params.toString()}`;
+    }
+
+    const res = await fetch(apiURL);
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Fetch failed: ${res.status} ${res.statusText} — ${errText}`);
+    }
+
+    let products = await res.json();
+    if (searchQuery) {
+  products = products.filter(p =>
+    (p.category?.toLowerCase().includes(searchQuery)) ||
+    (p.subcategory?.toLowerCase().includes(searchQuery)) ||
+    (p.name?.toLowerCase().includes(searchQuery)) ||
+    (p.brand?.toLowerCase().includes(searchQuery))
+  );
+}
+
+
+    const container = document.getElementById('product-list');
+    container.innerHTML = '';
+
+    if (products.length === 0) {
+      container.innerHTML = '<p>No products found.</p>';
+      return;
+    }
+
+    products.forEach(product => {
+      const col = document.createElement('div');
+      col.className = 'col-md-3';
+      col.innerHTML = `
+        <div class="card text-center position-relative product-card">
+
+  <!-- ✅ Wishlist button FIRST to avoid being overlapped by carousel -->
+  <button class="btn btn-light position-absolute top-0 end-0 m-2 wishlist-icon" 
+          onclick="handleWishlistClick('${product._id}', this)">
+    <i class="fa-regular fa-heart"></i>
+  </button>
+
+  <!-- ✅ Carousel after the button -->
+  <div id="carousel-${product._id}" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-inner">
+      <div class="carousel-item active">
+        <img src="${product.image}" class="d-block w-100 product-img" alt="Main Image">
+      </div>
+      ${product.images.map((img, idx) => `
+        <div class="carousel-item">
+          <img src="${img}" class="d-block w-100 product-img" alt="Alt Image ${idx + 1}">
+        </div>
+      `).join('')}
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#carousel-${product._id}" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#carousel-${product._id}" data-bs-slide="next">
+      <span class="carousel-control-next-icon"></span>
+    </button>
+  </div>
+
+  <div class="card-body">
+    <h5>${product.name}</h5>
+    <p class="text-muted">Brand: ${product.brand}</p>
+    <p><span class="badge bg-success">${product.rating} ⭐</span></p>
+    <p class="fw-bold text-success">₹${product.price}</p>
+    <a href="product.html?id=${product._id}" class="btn btn-primary btn-sm">View Details</a>
+  </div>
+</div>`;
+
+
+      container.appendChild(col);
+    });
+  } catch (err) {
+    console.error("Error in fetchProducts():", err);
+    alert("Something went wrong while loading products.");
+  }
+}
+
+
+
+
+  function isUserLoggedIn() {
+  return localStorage.getItem("isLoggedIn") === "true";
+}
+
+window.onload = () => {
+  fetchProducts();
+  const isLoggedIn = isUserLoggedIn();
+  document.getElementById("wishlistBtn")?.classList.toggle("d-none", !isLoggedIn);
+};
+
+async function handleWishlistClick(productId, buttonEl) {
+  if (!isUserLoggedIn()) {
+    const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+    loginModal.show();
+    return;
+  }
+
+  try {
+    const token = localStorage.getItem("token");
+    const res = await fetch("http://localhost:5000/api/wishlist", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({ productId })
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      console.error("Backend error:", data);
+      showToast(data.message || data.error || "Something went wrong!", true);
+      return;
+    }
+
+    const heartIcon = buttonEl.querySelector("i");
+    heartIcon.classList.remove("fa-regular");
+    heartIcon.classList.add("fa-solid");
+    showToast("Added to wishlist!");
+  } catch (err) {
+    console.error("Fetch error:", err);
+    showToast("Something went wrong!", true);
+  }
+}
+
+function showToast(message, isError = false) {
+  const toastEl = document.getElementById('toastMessage');
+  const toastBody = document.getElementById('toastBody');
+  toastEl.classList.remove('bg-success', 'bg-danger');
+  toastEl.classList.add(isError ? 'bg-danger' : 'bg-success');
+  toastBody.textContent = message;
+  const toast = new bootstrap.Toast(toastEl);
+  toast.show();
+}
+
+// Handle Login Form
+const loginForm = document.getElementById("loginForm");
+loginForm?.addEventListener("submit", async function (e) {
+  e.preventDefault();
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value.trim();
+  const loginMsg = document.getElementById("loginMessageBox");
+
+  try {
+    const res = await fetch("http://localhost:5000/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      loginMsg.textContent = data.message || "Login failed!";
+      loginMsg.style.color = "red";
+      return;
+    }
+
+    localStorage.setItem("isLoggedIn", "true");
+    localStorage.setItem("token", data.token);
+    loginMsg.textContent = "Login successful! Reloading...";
+    loginMsg.style.color = "green";
+    setTimeout(() => {
+      bootstrap.Modal.getInstance(document.getElementById("loginModal")).hide();
+      location.reload();
+    }, 1000);
+  } catch (err) {
+    loginMsg.textContent = "Something went wrong.";
+    loginMsg.style.color = "red";
+  }
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+/* public/css/style.css */
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.card img {
+  height: 180px;
+  object-fit: contain;
+}

@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Flipkart Clone</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f1f3f6;
+    }
+
+    .header {
+      background-color: #2874f0;
+      padding: 10px 20px;
+      color: white;
+      display: flex;
+      align-items: center;
+    }
+
+    .header form {
+      flex-grow: 1;
+      margin: 0 20px;
+    }
+
+    .header input {
+      width: 100%;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 12px;
+    }
+
+    .header .nav-icons i {
+      margin-right: 5px;
+    }
+
+    nav .dropdown-menu a {
+      cursor: pointer;
+    }
+
+    .nav-icon-img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 5px;
+    }
+
+    .nav-label {
+      text-align: center;
+      font-size: 14px;
+      display: block;
+    }
+
+    .dropdown>a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    #mainCarousel {
+      margin-top: 20px;
+      margin-left: 70px;
+      margin-bottom: 40px;
+      border-radius: 40px;
+      overflow: hidden;
+      max-height: 300px;
+      width: 1400px;
+    }
+
+    #mainCarousel .carousel-item img {
+      height: 300px;
+      object-fit: fill;
+      width: 100%;
+      border-radius: 8px;
+    }
+
+    .carousel-control-prev-icon,
+    .carousel-control-next-icon {
+      background-color: rgba(0, 0, 0, 0.5);
+      border-radius: 50%;
+      padding: 15px;
+    }
+
+    .carousel-control-prev-icon:hover,
+    .carousel-control-next-icon:hover {
+      background-color: rgba(0, 0, 0, 0.7);
+    }
+
+    .product-section {
+      background: white;
+      margin: 20px;
+      padding: 20px;
+      border-radius: 5px;
+    }
+
+    .product-slider {
+      position: relative;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .product-slider::-webkit-scrollbar {
+      display: none;
+    }
+
+    .product-card {
+      display: inline-block;
+      width: 200px;
+      text-align: center;
+      margin-right: 16px;
+      vertical-align: top;
+      border: 1px solid #ddd;
+      background-color: #f9f9f9;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 16px;
+      transition: 0.3s ease-in-out;
+    }
+
+    .slider-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #fff;
+      border: none;
+      padding: 5px 10px;
+      z-index: 10;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .slider-left {
+      left: 0;
+    }
+
+    .slider-right {
+      right: 0;
+    }
+
+    @media (max-width: 768px) {
+      .header,
+      nav .container {
+        flex-direction: column !important;
+        align-items: stretch;
+      }
+
+      .header input {
+        margin-top: 10px;
+      }
+    }
+
+    .container {
+      max-width: 100%;
+      padding: 0 40px;
+    }
+
+    .product-section h5 {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    .product-card:hover {
+      background-color: #e3f2fd;
+      transform: scale(1.02);
+    }
+
+    .product-card img {
+      width: 90px;
+      height: 90px;
+      object-fit: contain;
+    }
+    
+    .product-card h6 {
+      margin-top: 10px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .custom-subtitle {
+      font-size: 13px;
+      color: green;
+      margin-top: 4px;
+      font-weight: bold;
+    }
+
+    @media (max-width: 768px) {
+      .product-section {
+        margin-bottom: 20px;
+      }
+    }
+    
+    .three-col-card {
+      width: 100%;
+      max-width: 340px;
+      background-color: #f8f9fa;
+      padding: 15px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+
+    .three-col-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .three-col-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header d-flex justify-content-between align-items-center">
+    <h2 class="m-0">Flipkart</h2>
+    <form id="searchForm" style="position: relative;">
+      <input type="text" id="searchInput" placeholder="Search for electronics, toys, beauty..."
+        style="padding-left: 40px; height: 40px;  border-radius: 5px; border: 1px solid #ccc;">
+      <i class="fa fa-search"
+        style="position: absolute; top: 50%; left: 10px; transform: translateY(-50%); color: gray;"></i>
+    </form>
+
+    <div class="nav-icons d-flex gap-3 align-items-center">
+      <div class="dropdown">
+        <button id="loginDropdownBtn" class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown"
+          aria-expanded="false">
+          <i class="fa fa-user me-1"></i> Login
+        </button>
+
+        <ul class="dropdown-menu dropdown-menu-end shadow">
+          <!-- Before Login -->
+          <div id="beforeLoginOptions">
+            <li class="dropdown-header d-flex justify-content-between align-items-center">
+              <span>New customer?</span>
+              <a href="#" class="text-primary text-decoration-none" data-bs-toggle="modal" data-bs-target="#signupModal"
+                data-bs-dismiss="modal">Sign Up</a>
+            </li>
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+            <li>
+              <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#loginModal">
+                <i class="fas fa-sign-in-alt"></i> Sign In
+              </a>
+            </li>
+          </div>
+
+          <!-- After Login -->
+          <div id="afterLoginOptions" class="d-none">
+            <li class="dropdown-header">Welcome Back!</li>
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+            <li><a class="dropdown-item" href="#"><i class="fas fa-user-circle"></i> My Profile</a></li>
+            <li><a class="dropdown-item" href="#"><i class="fas fa-crown"></i> Flipkart Plus Zone</a></li>
+            <li><a class="dropdown-item" href="#"><i class="fas fa-box"></i> Orders</a></li>
+            <li><a class="dropdown-item" href="dashboard.html"><i class="fas fa-heart"></i> Wishlist</a></li>
+            <li><a class="dropdown-item" href="#"><i class="fas fa-gift"></i> Rewards</a></li>
+            <li><a class="dropdown-item" href="#"><i class="fas fa-credit-card"></i> Gift Cards</a></li>
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+            <li><a class="dropdown-item text-danger" href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i>
+                Logout</a></li>
+          </div>
+        </ul>
+      </div>
+      <a href="#" class="text-white text-decoration-none"><i class="fas fa-store"></i> Become a Seller</a>
+      <a href="cart.html" class="text-white text-decoration-none"><i class="fas fa-shopping-cart"></i> Cart</a>
+    </div>
+  </div>
+
+
+  <!-- Navigation -->
+  <nav class="bg-white shadow-sm">
+    <div class="container d-flex gap-4 py-2 flex-wrap justify-content-center">
+      <div class="dropdown">
+        <a class="dropdown-toggle text-dark" data-bs-toggle="dropdown">
+          <img src="/images/electronics-icon.jpg" class="nav-icon-img" alt="Electronics">
+          <span class="nav-label">Electronics</span>
+        </a>
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item subcategory-link" data-category="electronics"
+              data-subcategory="mobiles">Mobiles</a></li>
+          <li><a class="dropdown-item subcategory-link" data-category="electronics"
+              data-subcategory="laptops">Laptops</a></li>
+          <li><a class="dropdown-item subcategory-link" data-category="electronics"
+              data-subcategory="televisions">Televisions</a></li>
+          <li><a class="dropdown-item subcategory-link" data-category="electronics"
+              data-subcategory="cameras">Cameras</a></li>
+        </ul>
+      </div>
+      <div class="dropdown">
+        <a class="dropdown-toggle text-dark" data-bs-toggle="dropdown">
+          <img src="/images/men-icon.jpg" class="nav-icon-img" alt="Men">
+          <span class="nav-label">Men</span>
+        </a>
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item subcategory-link" data-category="men" data-subcategory="shirts">Shirts</a></li>
+          <li><a class="dropdown-item subcategory-link" data-category="men" data-subcategory="jeans">Jeans</a></li>
+          <li><a class="dropdown-item subcategory-link" data-category="men" data-subcategory="watches">Watches</a></li>
+          <li><a class="dropdown-item subcategory-link" data-category="men" data-subcategory="shoes">Shoes</a></li>
+        </ul>
+      </div>
+      <div class="dropdown">
+        <a class="dropdown-toggle text-dark" data-bs-toggle="dropdown">
+          <img src="/images/women-icon.png" class="nav-icon-img" alt="Women">
+          <span class="nav-label">Women</span>
+        </a>
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item subcategory-link" data-category="women" data-subcategory="sarees">Sarees</a></li>
+          <li><a class="dropdown-item subcategory-link" data-category="women" data-subcategory="footwear">Footwear</a>
+          </li>
+          <li><a class="dropdown-item subcategory-link" data-category="women" data-subcategory="handbags">Handbags</a>
+          </li>
+          <li><a class="dropdown-item subcategory-link" data-category="women" data-subcategory="jewellery">Jewellery</a>
+          </li>
+        </ul>
+      </div>
+      <div class="dropdown">
+        <a class="dropdown-toggle text-dark" data-bs-toggle="dropdown">
+          <img src="/images/toys-icon.jpg" class="nav-icon-img" alt="Toys">
+          <span class="nav-label">Toys</span>
+        </a>
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item subcategory-link" data-category="toys" data-subcategory="vehicles">Vehicles</a>
+          </li>
+          <li><a class="dropdown-item subcategory-link" data-category="toys" data-subcategory="action">Action
+              Figures</a></li>
+          <li><a class="dropdown-item subcategory-link" data-category="toys" data-subcategory="puzzles">Puzzles</a></li>
+          <li><a class="dropdown-item subcategory-link" data-category="toys"
+              data-subcategory="educational">Educational</a></li>
+        </ul>
+      </div>
+      <div class="dropdown">
+        <a class="dropdown-toggle text-dark" data-bs-toggle="dropdown">
+          <img src="/images/beauty-icon.jpg" class="nav-icon-img" alt="Beauty">
+          <span class="nav-label">Beauty</span>
+        </a>
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item subcategory-link" data-category="beauty"
+              data-subcategory="cosmetics">Cosmetics</a></li>
+          <li><a class="dropdown-item subcategory-link" data-category="beauty"
+              data-subcategory="fragrances">Fragrances</a></li>
+          <li><a class="dropdown-item subcategory-link" data-category="beauty" data-subcategory="skincare">Skincare</a>
+          </li>
+          <li><a class="dropdown-item subcategory-link" data-category="beauty" data-subcategory="haircare">Haircare</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Carousel -->
+  <div id="mainCarousel" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-inner">
+      <div class="carousel-item active">
+        <img src="/images/banner1.jpg" class="d-block w-100" alt="Slide 1">
+      </div>
+      <div class="carousel-item">
+        <img src="/images/banner2.jpg" class="d-block w-100" alt="Slide 2">
+      </div>
+      <div class="carousel-item">
+        <img src="/images/banner3.jpg" class="d-block w-100" alt="Slide 3">
+      </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#mainCarousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Previous</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#mainCarousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Next</span>
+    </button>
+  </div>
+
+  <!-- Product Section -->
+  <div class="container">
+    <div class="product-section position-relative">
+      <h5>Best of Electronics</h5>
+      <button class="slider-btn slider-left" onclick="scrollSlider('electronics', -200)"><i
+          class="fas fa-chevron-left"></i></button>
+      <button class="slider-btn slider-right" onclick="scrollSlider('electronics', 200)"><i
+          class="fas fa-chevron-right"></i></button>
+      <div id="electronics" class="product-slider">
+        <a href="products.html?category=electronics&subcategory=mobiles" class="text-decoration-none text-dark">
+          <div class="product-card">
+            <img src="/images/products/s23ultra-1.jpg" class="img-fluid" alt="Mobiles">
+            <h6 class="mt-2">ViewSonic Mobiles</h6>
+            <p class="custom-subtitle">From ₹8000</p>
+          </div>
+        </a>
+        <a href="products.html?category=electronics&subcategory=laptops" class="text-decoration-none text-dark">
+          <div class="product-card">
+            <img src="/images/products/dell-inspiron-1.jpg" class="img-fluid" alt="laptops">
+            <h6 class="mt-2">Laptops</h6>
+            <p class="custom-subtitle">From ₹20,000</p>
+          </div>
+        </a>
+        <a href="products.html?category=electronics&subcategory=televisions" class="text-decoration-none text-dark">
+          <div class="product-card">
+            <img src="/images/products/sony-bravia-1.jpg" class="img-fluid" alt="televisions">
+            <h6 class="mt-2">Televisions</h6>
+            <p class="custom-subtitle">Shop Now!</p>
+          </div>
+        </a>
+        <a href="products.html?category=electronics&subcategory=cameras" class="text-decoration-none text-dark">
+          <div class="product-card">
+            <img src="/images/products/canon-eos200d-2.jpg" class="img-fluid" alt="Camera">
+            <h6 class="mt-2">Mirrorless Cameras</h6>
+            <p class="custom-subtitle">Shop Now!</p>
+          </div>
+        </a>
+        <a href="products.html?category=men&subcategory=watches" class="text-decoration-none text-dark">
+          <div class="product-card">
+            <img src="/images/products/titan-watch-main.jpg" class="img-fluid" alt="Camera">
+            <h6 class="mt-2">Watches</h6>
+            <p class="custom-subtitle">From ₹1,399</p>
+          </div>
+        </a>
+        <!-- Add more electronics products -->
+      </div>
+    </div>
+
+    <div class="product-section position-relative">
+      <h5>Beauty, Food, Toys & more</h5>
+      <button class="slider-btn slider-left" onclick="scrollSlider('beauty', -200)">
+         <i class="fas fa-chevron-left"></i></button>
+      <button class="slider-btn slider-right" onclick="scrollSlider('beauty', 200)"><i
+          class="fas fa-chevron-right"></i></button>
+      <div id="beauty" class="product-slider">
+        <a href="products.html?category=beauty&subcategory=skincare" class="text-decoration-none text-dark">
+          <div class="product-card">
+            <img src="/images/products/neutrogena-gel-1.jpg" class="img-fluid" alt="Skincare">
+            <h6 class="mt-2">Skincare</h6>
+            <p class="custom-subtitle">Up to 80% Off</p>
+          </div>
+        </a>
+        <a href="products.html?category=toys&subcategory=vehicles" class="text-decoration-none text-dark">
+          <div class="product-card">
+            <img src="/images/products/monster-truck-1.jpg" class="img-fluid" alt="vehicles">
+            <h6 class="mt-2">Geared Toys</h6>
+            <p class="custom-subtitle">Up to 70% Off</p>
+          </div>
+        </a>
+        <a href="products.html?category=toys&subcategory=action" class="text-decoration-none text-dark">
+          <div class="product-card">
+            <img src="/images/toys-icon.jpg" class="img-fluid" alt="toys">
+            <h6 class="mt-2">Action Toys</h6>
+            <p class="custom-subtitle">Up to 250% Off</p>
+          </div>
+        </a>
+        <a href="products.html?category=beauty&subcategory=fragrances" class="text-decoration-none text-dark">
+          <div class="product-card">
+            <img src="/images/products/fogg-scent-main.jpg" class="img-fluid" alt="beauty">
+            <h6 class="mt-2">Fragrances</h6>
+            <p class="custom-subtitle">Up to 100/- Off</p>
+          </div>
+        </a>
+        <a href="products.html?category=electronics&subcategory=laptops" class="text-decoration-none text-dark">
+          <div class="product-card">
+            <img src="/images/products/dell-inspiron-1.jpg" class="img-fluid" alt="electronics">
+            <h6 class="mt-2">Laptops</h6>
+            <p class="custom-subtitle">Up to 50% Off</p>
+          </div>
+        </a>
+        <a href="products.html?category=women&subcategory=sarees" class="text-decoration-none text-dark">
+          <div class="product-card">
+            <img src="/images/women-icon.png" class="img-fluid" alt="women">
+            <h6 class="mt-2">Sarees</h6>
+            <p class="custom-subtitle">Up to 200/- Off</p>
+          </div>
+        </a>
+        <a href="products.html?category=men&subcategory=shirts" class="text-decoration-none text-dark">
+          <div class="product-card">
+            <img src="/images/men-icon.jpg" class="img-fluid" alt="men">
+            <h6 class="mt-2">Shirts</h6>
+            <p class="custom-subtitle">Up to 20% Off</p>
+          </div>
+        </a>
+        <a href="products.html?category=women&subcategory=footwear" class="text-decoration-none text-dark">
+          <div class="product-card">
+            <img src="/images/products/block-heels-main.jpg" class="img-fluid" alt="women">
+            <h6 class="mt-2">Footwear</h6>
+            <p class="custom-subtitle">Up to 70% Off</p>
+          </div>
+        </a>
+        <a href="products.html?category=beauty&subcategory=cosmetics" class="text-decoration-none text-dark">
+          <div class="product-card">
+            <img src="/images/products/foundation-main.jpg" class="img-fluid" alt="Beauty">
+            <h6 class="mt-2">Cosmetics</h6>
+            <p class="custom-subtitle">Up to 80/- Off</p>
+          </div>
+        </a>
+        <a href="products.html?category=beauty&subcategory=haircare" class="text-decoration-none text-dark">
+          <div class="product-card">
+            <img src="/images/products/dove-conditioner-main.jpg" class="img-fluid" alt="haircare">
+            <h6 class="mt-2">Haircare</h6>
+            <p class="custom-subtitle">Up to 70% Off</p>
+          </div>
+        </a>
+        <!-- Add more beauty/toy products -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content d-flex flex-row">
+        <!-- Left Panel -->
+        <div class="p-4 text-white d-none d-md-block" style="background-color: #2874f0; width: 40%;">
+          <h4 class="mb-3">Login</h4>
+          <p class="mb-4">Get access to your Orders, Wishlist and Recommendations</p>
+          <img src="https://img.icons8.com/ios/100/ffffff/login-rounded-right.png" width="100" alt="Login Icon">
+        </div>
+
+        <!-- Right Panel -->
+        <div class="p-4 bg-white w-100">
+          <form>
+            <div class="mb-3">
+              <input type="email" id="loginEmail" class="form-control" placeholder="Enter Email/Mobile number" required>
+            </div>
+            <div class="mb-3">
+              <input type="password" id="loginPassword" class="form-control" placeholder="Enter Password" required>
+            </div>
+            <div class="mb-3 text-end">
+              <a href="#" class="text-primary text-decoration-none">Forgot?</a>
+            </div>
+            <button type="submit" class="btn btn-warning w-100 mb-3 login-btn">Login</button>
+            <!-- Inside login form -->
+            <div id="loginMessageBox" class="mb-2"></div>
+
+            <div class="text-center text-muted">OR</div>
+            <button type="button" class="btn btn-light w-100 border mt-3" id="requestOtpBtn">Request OTP</button>
+
+          </form>
+          <div class="text-center mt-4">
+            <span class="text-muted">New to Flipkart?</span>
+            <a href="#" class="text-primary text-decoration-none" data-bs-toggle="modal" data-bs-target="#signupModal"
+              data-bs-dismiss="modal">Create an account</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Sign Up Modal -->
+  <div class="modal fade" id="signupModal" tabindex="-1" aria-labelledby="signupModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content d-flex flex-row">
+
+        <!-- Left Side -->
+        <div class="p-4 text-white d-none d-md-block" style="background-color: #2874f0; width: 40%;">
+          <h4 class="mb-3">Looks like you're new here!</h4>
+          <p class="mb-4">Sign up to get started</p>
+          <img src="https://img.icons8.com/ios/100/ffffff/add-user-group-man-man.png" width="100" alt="Signup Icon">
+        </div>
+
+        <!-- Right Side -->
+        <div class="p-4 bg-white w-100">
+          <form id="signupForm">
+            <div class="mb-3">
+              <input type="email" id="signupEmail" class="form-control" placeholder="Enter Email" required>
+            </div>
+            <div class="mb-3">
+              <input type="text" id="signupName" class="form-control" placeholder="Enter Name" required>
+            </div>
+            <div class="mb-3">
+              <input type="password" id="signupPassword" class="form-control" placeholder="Create Password" required>
+            </div>
+            <small id="passwordStrength" class="form-text text-muted"></small>
+
+            <!-- Below password input -->
+            <div id="signupMessageBox" class="mb-2"></div>
+
+            <button type="submit" class="btn btn-warning w-100 mb-3">Continue</button>
+
+            <div class="text-center mt-4">
+              <span class="text-muted">Already have an account?</span>
+              <a href="#" class="text-primary text-decoration-none" data-bs-toggle="modal" data-bs-target="#loginModal"
+                data-bs-dismiss="modal">Login</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three Column Section -->
+  <div class="container mt-4">
+    <div class="row g-4">
+
+      <!-- Left Column: Shop For Women's Sarees -->
+      <div class="col-lg-4 col-md-6">
+        <div class="product-section">
+          <h5>Shop For Women's Sarees</h5>
+          <a href="products.html?category=women&subcategory=sarees" class="text-decoration-none text-dark">
+            <div class="product-card three-col-card">
+
+              <img src="/images/women-icon.png" class="img-fluid" alt="women">
+              <h6 class="mt-2">Sarees</h6>
+              <p class="custom-subtitle">Up to 200/- Off</p>
+            </div>
+          </a>
+          <a href="products.html?category=women&subcategory=jewellery" class="text-decoration-none text-dark">
+            <div class="product-card three-col-card">
+              <img src="/images/products/sukkhi-bangles-main.jpg" class="img-fluid" alt="jewellery">
+              <h6 class="mt-2">Jewellery</h6>
+              <p class="custom-subtitle">Up to 100/- Off</p>
+            </div>
+          </a>
+          <a href="products.html?category=women&subcategory=handbags" class="text-decoration-none text-dark">
+            <div class="product-card three-col-card">
+
+              <img src="/images/products/lavie-handbag-main.jpg" class="img-fluid" alt="handbags">
+              <h6 class="mt-2">Handbags</h6>
+              <p class="custom-subtitle">Up to 200/- Off</p>
+            </div>
+          </a>
+          <a href="products.html?category=women&subcategory=footwear" class="text-decoration-none text-dark">
+            <div class="product-card three-col-card">
+
+              <img src="/images/products/ethnic-sandals-main.jpg" class="img-fluid" alt="footwear">
+              <h6 class="mt-2">Footwear</h6>
+              <p class="custom-subtitle">Up to 50% Off</p>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Middle Column: Best Quality -->
+      <div class="col-lg-4 col-md-6">
+        <div class="product-section">
+          <h5>Best quality</h5>
+          <a href="products.html?category=electronics&subcategory=mobiles" class="text-decoration-none text-dark">
+            <div class="product-card three-col-card">
+
+              <img src="/images/iphone14promax-1.jpg" class="img-fluid" alt="Mobiles">
+              <h6 class="mt-2">ViewSonic Mobiles</h6>
+              <p class="custom-subtitle">From ₹50,000</p>
+            </div>
+          </a>
+          <a href="products.html?category=electronics&subcategory=laptops" class="text-decoration-none text-dark">
+            <div class="product-card three-col-card">
+
+              <img src="/images/products/asus-rog-main.jpg" class="img-fluid" alt="laptops">
+              <h6 class="mt-2">Laptops</h6>
+              <p class="custom-subtitle">From ₹1,399</p>
+            </div>
+          </a>
+          <a href="products.html?category=electronics&subcategory=cameras" class="text-decoration-none text-dark">
+            <div class="product-card three-col-card">
+
+              <img src="/images/products/canon-eos200d-2.jpg" class="img-fluid" alt="Camera">
+              <h6 class="mt-2">Mirrorless Cameras</h6>
+              <p class="custom-subtitle">Shop Now!</p>
+            </div>
+          </a>
+          <a href="products.html?category=toys&subcategory=vehicles" class="text-decoration-none text-dark">
+            <div class="product-card three-col-card">
+
+              <img src="/images/products/monster-truck-main.jpg" class="img-fluid" alt="vehicles">
+              <h6 class="mt-2">Geared Toys</h6>
+              <p class="custom-subtitle">Up to 70% Off</p>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Column: These Might Interest You -->
+      <div class="col-lg-4 col-md-12">
+        <div class="product-section">
+          <h5>These Might Interest You</h5>
+          <a href="products.html?category=beauty&subcategory=cosmetics" class="text-decoration-none text-dark">
+            <div class="product-card three-col-card">
+              <img src="/images/products/foundation-main.jpg" class="img-fluid" alt="Beauty">
+              <h6 class="mt-2">Cosmetics</h6>
+              <p class="custom-subtitle">Up to 80/- Off</p>
+            </div>
+          </a>
+          <a href="products.html?category=beauty&subcategory=haircare" class="text-decoration-none text-dark">
+            <div class="product-card three-col-card">
+              <img src="/images/products/dove-conditioner-main.jpg" class="img-fluid" alt="haircare">
+              <h6 class="mt-2">Haircare</h6>
+              <p class="custom-subtitle">Up to 70% Off</p>
+            </div>
+          </a>
+          <a href="products.html?category=men&subcategory=shirts" class="text-decoration-none text-dark">
+            <div class="product-card three-col-card">
+              <img src="/images/products/levis-shirt-main.jpg" class="img-fluid" alt="men">
+              <h6 class="mt-2">Shirts</h6>
+              <p class="custom-subtitle">Up to 20% Off</p>
+            </div>
+          </a>
+          <a href="products.html?category=women&subcategory=footwear" class="text-decoration-none text-dark">
+            <div class="product-card three-col-card">
+              <img src="/images/products/ethnic-sandals-main.jpg" class="img-fluid" alt="women">
+              <h6 class="mt-2">Footwear</h6>
+              <p class="custom-subtitle">Up to 70% Off</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-dark text-white text-center py-3 mt-5">
+    <p class="m-0">&copy; 2025 Flipkart Clone. All rights reserved.</p>
+  </footer>
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/script.js"></script>
+</body>
+
+</html>
